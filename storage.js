@@ -106,13 +106,22 @@ const DecayStorage = (() => {
     });
   }
 
-  function triggerDownload(dataUrl, filename) {
+  async function triggerDownload(source, filename) {
+    let blob = source instanceof Blob ? source : null;
+
+    if (!blob) {
+      const response = await fetch(source);
+      blob = await response.blob();
+    }
+
+    const objectUrl = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = dataUrl;
+    a.href = objectUrl;
     a.download = filename;
     document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   }
 
   return {
